@@ -1,0 +1,34 @@
+# ============================================
+# Parakeet ASR Service Requirements
+# onnx-asr + ROCm/MIGraphX + Pyannote
+# ============================================
+
+# ASR Engine
+onnx-asr[hub]>=0.11.0
+
+# ONNX Runtime (ROCm/MIGraphX installed separately via AMD wheel repo)
+# onnxruntime-migraphx
+
+# Pyannote Diarization (4.0.4+ works with PyTorch 2.10 / torchaudio 2.10)
+# - 4.0.x removed torchaudio.AudioMetaData dependency (uses torchcodec instead)
+# - 4.0.4 relaxed the strict torch==2.8.0 pin from 4.0.2-4.0.3
+pyannote.audio>=4.0.4,<5
+
+# API Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-multipart>=0.0.18
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# Audio Processing
+soundfile>=0.12.0
+ffmpeg-python>=0.2.0
+
+# Utilities
+python-dotenv>=1.0.0
+aiofiles>=24.0.0
+psutil>=6.0.0
+
+# OpenAI SDK for vLLM API backend
+openai>=1.0.0

@@ -1,0 +1,69 @@
+# ============================================
+# Parakeet ASR Service Docker Compose
+# onnx-asr + Parakeet-TDT-0.6b-v3 + ROCm/MIGraphX
+# OpenAI-compatible API with diarization support
+# ============================================
+
+services:
+  parakeet-asr:
+    image: parakeet-asr:rocm
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parakeet-asr
+    hostname: parakeet-asr
+    env_file:
+      - ../.env
+    networks:
+      - llama-net
+    ports:
+      - "8090:8090"
+
+    # GPU device passthrough (same pattern as CrispASR)
+    devices:
+      - "/dev/kfd:/dev/kfd"
+      - "/dev/dri:/dev/dri"
+    security_opt:
+      - seccomp=unconfined
+    group_add:
+      - 44
+      - 992
+
+    # ROCm environment for Strix Halo (gfx1151)
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=11.5.1
+      - AMDGPU_TARGETS=gfx1151
+      - HIP_VISIBLE_DEVICES=0
+      - HSA_ENABLE_SDMA=0
+      - HSA_XNACK=0
+      - HF_HOME=/models
+      - HF_HUB_CACHE=/models
+      - TRANSFORMERS_CACHE=/models
+      - DEFAULT_MODEL=parakeet-tdt-0.6b-v3
+      - MODEL_QUANTIZATION=int8
+      - ENABLE_DIARIZATION_DEFAULT=true
+      - MAX_FILE_SIZE_MB=2000
+      # ASR Backend selection: parakeet (default) or vllm
+      # - ASR_BACKEND=parakeet
+      # vLLM Backend settings (for Qwen3-ASR via Lemonade vLLM)
+      # - ASR_BACKEND=vllm
+      # - VLLM_BASE_URL=http://lemonade-vllm:8000/v1
+      # - VLLM_API_KEY=dummy
+      # - VLLM_MODEL=qwen3-asr-7b
+
+    # Volume mounts
+    volumes:
+      - /home/nirve/models:/models:rw
+      - parakeet_cache:/root/.cache
+
+    # Shared memory for ROCm
+    shm_size: '16gb'
+
+    restart: unless-stopped
+
+networks:
+  llama-net:
+    external: true
+
+volumes:
+  parakeet_cache:
